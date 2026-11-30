@@ -1,4 +1,4 @@
-import type { AppState, Decision, OutreachStatus, Profile } from "./types";
+import type { AppState, Decision, DeckFilters, OutreachStatus, Profile } from "./types";
 
 export const STATE_VERSION = 1;
 
@@ -11,6 +11,7 @@ export type Action =
   | { type: "set-outreach"; id: string; status: OutreachStatus }
   | { type: "remove-like"; id: string }
   | { type: "restart" }
+  | { type: "set-filters"; filters: DeckFilters }
   | { type: "reset" };
 
 function without<T>(record: Record<string, T>, id: string): Record<string, T> {
@@ -47,6 +48,8 @@ export function reducer(state: AppState, action: Action): AppState {
         decisions: Object.fromEntries(Object.entries(state.decisions).filter(([, d]) => d === "like")),
         history: state.history.filter((id) => state.decisions[id] === "like"),
       };
+    case "set-filters":
+      return { ...state, filters: action.filters };
     case "reset":
       return initialState;
   }

@@ -32,6 +32,13 @@ describe("store", () => {
     expect(s.history).toEqual(["a"]);
   });
 
+  it("stores deck filters, and old saved state without filters still loads", () => {
+    const s = reducer(initialState, { type: "set-filters", filters: { country: "Norway", openOnly: true } });
+    expect(s.filters).toEqual({ country: "Norway", openOnly: true });
+    const mem = new Map([["lab-swipe:v1", JSON.stringify(initialState)]]);
+    expect(loadState({ getItem: (k: string) => mem.get(k) ?? null }).filters).toBeUndefined();
+  });
+
   it("persists and recovers from bad storage", () => {
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };

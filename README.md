@@ -20,7 +20,8 @@ No backend, no account, no API keys.
    and scored against how strongly the topic shows up for you, giving a 0–100% match. Supervisors
    who aren't advertising the kind of position you want are ranked lower, not hidden.
 4. **Swipe**: drag the card, use the buttons, or the keyboard (← pass, → shortlist, Z undo).
-   Every card shows *why* it matched: the shared topics are ticked.
+   Every card shows *why* it matched: the shared topics are ticked. Filter the deck by country,
+   or to supervisors who are advertising the kind of position you want.
 5. **Shortlist & outreach**: for each shortlisted supervisor you get an editable email that
    names their recent work, the topics you share and up to three highlights from your profile.
    Copy it or open it in your mail app, and track each one as *To contact → Emailed → Replied*.

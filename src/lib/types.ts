@@ -28,6 +28,13 @@ export interface Profile {
 export type Decision = "like" | "pass";
 export type OutreachStatus = "to-contact" | "emailed" | "replied";
 
+export interface DeckFilters {
+  /** Empty = every country. */
+  country: string;
+  /** Only show supervisors advertising the position the student is looking for. */
+  openOnly: boolean;
+}
+
 export interface AppState {
   version: number;
   profile: Profile | null;
@@ -35,4 +42,6 @@ export interface AppState {
   /** Supervisor ids in the order they were swiped, for undo. */
   history: string[];
   outreach: Record<string, OutreachStatus>;
+  /** Optional so state saved before filters existed still loads. */
+  filters?: DeckFilters;
 }

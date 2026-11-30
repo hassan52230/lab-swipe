@@ -1,4 +1,4 @@
-import { matchLabel, profileTopics, rankSupervisors, scoreSupervisor, topTopics } from "../src/lib/match";
+import { countries, filterMatches, matchLabel, profileTopics, rankSupervisors, scoreSupervisor, topTopics } from "../src/lib/match";
 import { SUPERVISORS } from "../src/lib/supervisors";
 import type { Profile, Supervisor } from "../src/lib/types";
 
@@ -58,4 +58,28 @@ describe("rankSupervisors", () => {
 
 it("labels scores", () => {
   expect([80, 50, 10, 0].map(matchLabel)).toEqual(["Strong match", "Good match", "Some overlap", "Different field"]);
+});
+
+describe("filterMatches", () => {
+  const ranked = rankSupervisors({ ...base, goal: "Internship", interests: "data science, web development" }, SUPERVISORS);
+
+  it("returns everything with no filters, in ranked order", () => {
+    expect(filterMatches(ranked)).toEqual(ranked);
+  });
+
+  it("filters by country and by open position without changing the order", () => {
+    const germany = filterMatches(ranked, { country: "Germany", openOnly: false });
+    expect(germany.map((m) => m.supervisor.id).sort()).toEqual(["s02", "s12"]);
+    const open = filterMatches(ranked, { country: "", openOnly: true });
+    expect(open.length).toBeGreaterThan(0);
+    expect(open.every((m) => m.supervisor.openings.includes("Internship"))).toBe(true);
+    expect(open).toEqual(ranked.filter((m) => open.includes(m)));
+    expect(filterMatches(ranked, { country: "Germany", openOnly: true }).map((m) => m.supervisor.id)).toEqual(["s12"]);
+  });
+
+  it("lists each country once, sorted", () => {
+    const list = countries(SUPERVISORS);
+    expect(list).toEqual([...new Set(list)].sort((a, b) => a.localeCompare(b)));
+    expect(list).toContain("Norway");
+  });
 });

@@ -1,5 +1,5 @@
 import { extractTopics, TOPIC_BY_ID } from "./topics";
-import type { Profile, Supervisor } from "./types";
+import type { DeckFilters, Profile, Supervisor } from "./types";
 
 /** How much each of a supervisor's topics counts: their main topic matters most. */
 const POSITION_WEIGHT = [1, 0.75, 0.5, 0.35];
@@ -74,4 +74,17 @@ export function matchLabel(score: number): string {
   if (score >= 40) return "Good match";
   if (score > 0) return "Some overlap";
   return "Different field";
+}
+
+export const NO_FILTERS: DeckFilters = { country: "", openOnly: false };
+
+/** Keeps the ranking order; only removes supervisors that don't pass the filters. */
+export function filterMatches(matches: Match[], filters: DeckFilters = NO_FILTERS): Match[] {
+  return matches.filter(
+    (m) => (!filters.country || m.supervisor.country === filters.country) && (!filters.openOnly || m.hasOpening),
+  );
+}
+
+export function countries(supervisors: Supervisor[]): string[] {
+  return [...new Set(supervisors.map((s) => s.country))].sort((a, b) => a.localeCompare(b));
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch } from "react";
-import type { Match } from "../lib/match";
+import { countries, filterMatches, NO_FILTERS, type Match } from "../lib/match";
+import { SUPERVISORS } from "../lib/supervisors";
 import type { Action } from "../lib/store";
 import type { AppState, Decision, Opening } from "../lib/types";
 import SupervisorCard from "./SupervisorCard";
@@ -15,7 +16,9 @@ interface Props {
 }
 
 export default function SwipeDeck({ ranked, state, dispatch, goal, onShortlist }: Props) {
-  const remaining = ranked.filter((m) => !state.decisions[m.supervisor.id]);
+  const filters = state.filters ?? NO_FILTERS;
+  const visible = filterMatches(ranked, filters);
+  const remaining = visible.filter((m) => !state.decisions[m.supervisor.id]);
   const [current, next] = remaining;
   const [drag, setDrag] = useState({ x: 0, active: false });
   const [leaving, setLeaving] = useState<Decision | null>(null);
@@ -49,7 +52,41 @@ export default function SwipeDeck({ ranked, state, dispatch, goal, onShortlist }
   const liked = Object.values(state.decisions).filter((d) => d === "like").length;
   const passed = Object.values(state.decisions).filter((d) => d === "pass").length;
 
+  const filterBar = (
+    <div className="deck-filters">
+      <select
+        value={filters.country}
+        onChange={(e) => dispatch({ type: "set-filters", filters: { ...filters, country: e.target.value } })}
+        aria-label="Country"
+      >
+        <option value="">All countries</option>
+        {countries(SUPERVISORS).map((c) => <option key={c}>{c}</option>)}
+      </select>
+      <label className="check">
+        <input
+          type="checkbox"
+          checked={filters.openOnly}
+          onChange={(e) => dispatch({ type: "set-filters", filters: { ...filters, openOnly: e.target.checked } })}
+        />{" "}
+        Only open {goal === "PhD" ? "PhD" : goal.toLowerCase()} positions
+      </label>
+    </div>
+  );
+  const filtered = visible.length < ranked.length;
+
   if (!current) {
+    if (filtered && ranked.some((m) => !state.decisions[m.supervisor.id])) {
+      return (
+        <section className="deck-done">
+          {filterBar}
+          <h2>{visible.length ? "You've seen everyone who matches these filters." : "No supervisors match these filters."}</h2>
+          <div className="actions">
+            <button className="primary" onClick={() => dispatch({ type: "set-filters", filters: NO_FILTERS })}>Clear filters</button>
+            {liked > 0 && <button onClick={onShortlist}>Open shortlist</button>}
+          </div>
+        </section>
+      );
+    }
     return (
       <section className="deck-done">
         <h2>You've seen everyone.</h2>
@@ -68,8 +105,10 @@ export default function SwipeDeck({ ranked, state, dispatch, goal, onShortlist }
 
   return (
     <section className="deck-wrap">
+      {filterBar}
       <div className="progress muted">
-        {ranked.length - remaining.length + 1} of {ranked.length} · best matches first
+        {visible.length - remaining.length + 1} of {visible.length}
+        {filtered ? ` (filtered from ${ranked.length})` : ""} · best matches first
       </div>
       <div className="deck">
         {next && (
